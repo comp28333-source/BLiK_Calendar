@@ -83,10 +83,12 @@ private fun PeriodCalcCard(ctrl: CalendarController, ts: TableSettings, acc: Col
 
 @Composable
 private fun TableContent(ctrl: CalendarController, ts: TableSettings) {
+    val cs = ctrl.calSettings; val acc = parseColorSafe(cs.accent_color)
+    val cPct = cs.corner_percent; val dPct = cs.depth_percent; val sPct = cs.shadow_percent
     val cols = listOf("МЕСЯЦ" to 1.45f, "С -" to 0.8f, "- ПО" to 0.8f, "С -" to 0.8f, "- ПО" to 0.8f, "ДНЕЙ" to 0.9f)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         cols.forEach { (title, w) ->
-            Box(Modifier.weight(w).clip(RoundedCornerShape(7.dp)).background(parseColorSafe(ts.table_header_bg)).padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(w).styledSurface(ctrl.visualStyle, parseColorSafe(ts.table_header_bg), acc, ctrl.isDark, cPct * 0.7f, false, dPct, sPct).padding(vertical = 7.dp), contentAlignment = Alignment.Center) {
                 Text(title, color = parseColorSafe(ts.table_header_font_color), fontSize = ts.table_header_font_size.sp, fontWeight = if (ts.table_header_font_weight) FontWeight.Bold else FontWeight.Normal)
             }
         }
@@ -96,38 +98,47 @@ private fun TableContent(ctrl: CalendarController, ts: TableSettings) {
     for (m in 1..12) {
         val r = yMap[m.toString()] ?: MonthRange(); val hl = (m == targetM); val sum = DateMath.calcMonthDays(ctrl.calYear, m, r)
         val rowBg = if (hl) parseColorSafe(ts.table_highlight_row_bg).copy(ts.table_highlight_row_alpha) else Color.Transparent
-        val rowBdr = if (hl && ts.table_highlight_border_width > 0) Modifier.border(ts.table_highlight_border_width.dp, parseColorSafe(ts.table_highlight_border_color).copy(ts.table_highlight_border_alpha), RoundedCornerShape(8.dp)) else Modifier
+        val rowBdr = if (hl && ts.table_highlight_border_width > 0) Modifier.border(ts.table_highlight_border_width.dp, parseColorSafe(ts.table_highlight_border_color).copy(ts.table_highlight_border_alpha), RoundedCornerShape(10.dp)) else Modifier
         val cTxtCol = parseColorSafe(if (hl) ts.table_highlight_font_color else ts.table_cell_font_color)
         val cSz = if (hl) ts.table_highlight_font_size else ts.table_cell_font_size
-        val cellBg = if (hl) Color.White.copy(0.08f) else parseColorSafe(ts.table_cell_bg)
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(rowBg).then(rowBdr).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1.45f).clip(RoundedCornerShape(6.dp)).background(if (hl) Color.Transparent else parseColorSafe(ts.table_month_cell_bg)).padding(horizontal = 6.dp, vertical = 7.dp)) {
+        val cellBg = if (hl) Color.Transparent else parseColorSafe(ts.table_cell_bg)
+        val insetInp = !hl && !ts.table_cells_3d_raised
+        val inpMod: @Composable (String, (String) -> Unit, Modifier) -> Unit = { valStr, onChg, mdf ->
+            Box(mdf.then(if (hl) Modifier else Modifier.styledSurface(ctrl.visualStyle, cellBg, acc, ctrl.isDark, cPct * 0.7f, false, dPct, sPct * 0.75f, inset = insetInp))) {
+                CompactInput(valStr, onChg, Color.Transparent, cTxtCol, Modifier.fillMaxWidth(), fontSize = cSz, isNumber = true, center = true, showBorder = false)
+            }
+        }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(rowBg).then(rowBdr).padding(vertical = 2.dp, horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1.45f).then(if (hl) Modifier else Modifier.styledSurface(ctrl.visualStyle, parseColorSafe(ts.table_month_cell_bg), acc, ctrl.isDark, cPct * 0.7f, false, dPct, sPct * 0.8f)).padding(horizontal = 8.dp, vertical = 8.dp)) {
                 Text(CalendarConstants.MONTHS[m - 1], color = parseColorSafe(if (hl) ts.table_highlight_font_color else ts.table_month_font_color), fontSize = (if (hl) ts.table_highlight_font_size else ts.table_month_font_size).sp, fontWeight = if (if (hl) ts.table_highlight_font_weight else ts.table_month_font_weight) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
             }
-            CompactInput(r.from1, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(from1 = it.filter(Char::isDigit).take(2))) }, cellBg, cTxtCol, Modifier.weight(0.8f), fontSize = cSz, isNumber = true, center = true, showBorder = !hl)
-            CompactInput(r.to1, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(to1 = it.filter(Char::isDigit).take(2))) }, cellBg, cTxtCol, Modifier.weight(0.8f), fontSize = cSz, isNumber = true, center = true, showBorder = !hl)
-            CompactInput(r.from2, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(from2 = it.filter(Char::isDigit).take(2))) }, cellBg, cTxtCol, Modifier.weight(0.8f), fontSize = cSz, isNumber = true, center = true, showBorder = !hl)
-            CompactInput(r.to2, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(to2 = it.filter(Char::isDigit).take(2))) }, cellBg, cTxtCol, Modifier.weight(0.8f), fontSize = cSz, isNumber = true, center = true, showBorder = !hl)
-            Box(Modifier.weight(0.9f).clip(RoundedCornerShape(6.dp)).background(if (hl) Color.Transparent else parseColorSafe(ts.table_result_cell_bg)).padding(vertical = 7.dp), contentAlignment = Alignment.Center) {
+            inpMod(r.from1, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(from1 = it.filter(Char::isDigit).take(2))) }, Modifier.weight(0.8f))
+            inpMod(r.to1, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(to1 = it.filter(Char::isDigit).take(2))) }, Modifier.weight(0.8f))
+            inpMod(r.from2, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(from2 = it.filter(Char::isDigit).take(2))) }, Modifier.weight(0.8f))
+            inpMod(r.to2, { ctrl.updateMonthRange(ctrl.calYear, m, r.copy(to2 = it.filter(Char::isDigit).take(2))) }, Modifier.weight(0.8f))
+            Box(Modifier.weight(0.9f).then(if (hl) Modifier else Modifier.styledSurface(ctrl.visualStyle, parseColorSafe(ts.table_result_cell_bg), acc, ctrl.isDark, cPct * 0.7f, false, dPct, sPct * 0.8f)).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                 Text("$sum", color = parseColorSafe(if (hl) ts.table_highlight_font_color else ts.table_result_font_color), fontSize = (if (hl) ts.table_highlight_font_size else ts.table_result_font_size).sp, fontWeight = if (if (hl) ts.table_highlight_font_weight else ts.table_result_font_weight) FontWeight.ExtraBold else FontWeight.Normal)
             }
         }
     }
-    TotalRow("ГОД:", "${DateMath.calcYearDays(ctrl.calYear, ctrl.calDb.table_ranges)}", ts.table_total_cell_bg, ts.table_total_font_color, ts.table_total_font_size, ts.table_total_font_weight)
-    TotalRow("ВСЕ ВРЕМЯ:", "${DateMath.calcAllTimeDays(ctrl.calDb.table_ranges)}", ts.table_alltime_cell_bg, ts.table_alltime_font_color, ts.table_alltime_font_size, ts.table_alltime_font_weight)
+    TotalRow(ctrl, "ГОД:", "${DateMath.calcYearDays(ctrl.calYear, ctrl.calDb.table_ranges)}", ts.table_total_cell_bg, ts.table_total_font_color, ts.table_total_font_size, ts.table_total_font_weight)
+    TotalRow(ctrl, "ВСЕ ВРЕМЯ:", "${DateMath.calcAllTimeDays(ctrl.calDb.table_ranges)}", ts.table_alltime_cell_bg, ts.table_alltime_font_color, ts.table_alltime_font_size, ts.table_alltime_font_weight)
 }
 
 @Composable
-private fun TotalRow(label: String, value: String, bg: String, col: String, sz: Int, bold: Boolean) {
-    val fw = if (bold) FontWeight.ExtraBold else FontWeight.Normal; val c = parseColorSafe(col)
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(parseColorSafe(bg)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = c, fontSize = sz.sp, fontWeight = fw); Text(value, color = c, fontSize = sz.sp, fontWeight = fw)
+private fun TotalRow(ctrl: CalendarController, label: String, value: String, bg: String, col: String, sz: Int, bold: Boolean) {
+    val cs = ctrl.calSettings; val fw = if (bold) FontWeight.ExtraBold else FontWeight.Normal; val c = parseColorSafe(col)
+    val acc = parseColorSafe(cs.accent_color); val bgC = parseColorSafe(bg)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.weight(1.45f).styledSurface(ctrl.visualStyle, bgC, acc, ctrl.isDark, cs.corner_percent * 0.7f, false, cs.depth_percent, cs.shadow_percent * 0.8f).padding(horizontal = 8.dp, vertical = 8.dp)) { Text(label, color = c, fontSize = sz.sp, fontWeight = fw, maxLines = 1) }
+        Box(Modifier.weight(4.1f).styledSurface(ctrl.visualStyle, bgC, acc, ctrl.isDark, cs.corner_percent * 0.7f, false, cs.depth_percent, cs.shadow_percent * 0.8f).padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.Center) { Text(value, color = c, fontSize = sz.sp, fontWeight = fw) }
     }
 }
 
 @Composable
 private fun RangeCalendarPickerDialog(ctrl: CalendarController, isStart: Boolean, onDismiss: () -> Unit) {
     val cs = ctrl.calSettings; val card = parseColorSafe(cs.card_bg); val txt = parseColorSafe(cs.day_font_color); val acc = parseColorSafe(cs.accent_color)
+    val now = LocalDate.now(); val selIso = if (isStart) ctrl.calDb.custom_range_period?.start else ctrl.calDb.custom_range_period?.end
     var pYear by remember { mutableIntStateOf(ctrl.calYear) }; var pMonth by remember { mutableIntStateOf(ctrl.calMonth) }
     val firstDow = LocalDate.of(pYear, pMonth, 1).dayOfWeek.value - 1; val totalDays = YearMonth.of(pYear, pMonth).lengthOfMonth()
     Dialog(onDismissRequest = onDismiss) {
@@ -138,12 +149,19 @@ private fun RangeCalendarPickerDialog(ctrl: CalendarController, isStart: Boolean
                 Text("${CalendarConstants.MONTHS[pMonth - 1]} $pYear", color = txt, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 StyledButton(">", ctrl.visualStyle, card, txt, acc, ctrl.isDark, Modifier.size(34.dp)) { if (pMonth >= 12) { pMonth = 1; pYear++ } else pMonth++ }
             }
-            for (r in 0 until 6) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (r in 0 until 6) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 for (c in 0 until 7) {
                     val d = r * 7 + c - firstDow + 1
-                    if (d in 1..totalDays) Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(7.dp)).background(parseColorSafe(if (c >= 5) cs.weekend_cell_color else cs.day_cell_color))
-                        .clickable { ctrl.setPeriodDate(isStart, String.format("%04d-%02d-%02d", pYear, pMonth, d)); onDismiss() }, contentAlignment = Alignment.Center) {
-                        Text("$d", color = parseColorSafe(if (c >= 5) cs.weekend_font_color else cs.day_font_color), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    if (d in 1..totalDays) {
+                        val iso = String.format("%04d-%02d-%02d", pYear, pMonth, d)
+                        val isToday = pYear == now.year && pMonth == now.monthValue && d == now.dayOfMonth
+                        val isSel = iso == selIso
+                        val bgC = parseColorSafe(when { isToday -> cs.today_cell_color; c >= 5 -> cs.weekend_cell_color; else -> cs.day_cell_color })
+                        val fgC = parseColorSafe(when { isToday -> cs.today_font_color; c >= 5 -> cs.weekend_font_color; else -> cs.day_font_color })
+                        Box(Modifier.weight(1f).height(34.dp).styledSurface(ctrl.visualStyle, bgC, acc, ctrl.isDark, cs.corner_percent, false, cs.depth_percent, cs.shadow_percent * 0.7f)
+                            .then(if (isSel) Modifier.border(2.dp, acc, RoundedCornerShape(8.dp)) else Modifier).clickable { ctrl.setPeriodDate(isStart, iso); onDismiss() }, contentAlignment = Alignment.Center) {
+                            Text("$d", color = fgC, fontSize = 12.sp, fontWeight = if (isToday || isSel) FontWeight.Black else FontWeight.Bold)
+                        }
                     } else Spacer(Modifier.weight(1f).height(34.dp))
                 }
             }

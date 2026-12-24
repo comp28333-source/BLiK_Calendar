@@ -129,7 +129,8 @@ data class TableSettings(
     val table_highlight_border_width: Int = 2,
     val table_highlight_font_size: Int = 13,
     val table_highlight_font_color: String = "#FFFFFF",
-    val table_highlight_font_weight: Boolean = true
+    val table_highlight_font_weight: Boolean = true,
+    val table_cells_3d_raised: Boolean = true
 )
 @Immutable
 @Serializable

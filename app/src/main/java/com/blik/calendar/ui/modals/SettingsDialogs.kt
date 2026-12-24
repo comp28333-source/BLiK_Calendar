@@ -157,6 +157,7 @@ fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                     SizeAndBoldRow(ts.table_header_font_size, { ts = ts.copy(table_header_font_size = it) }, ts.table_header_font_weight, { ts = ts.copy(table_header_font_weight = it) }, txt, card)
                     ColorPickerField("Шапка текст:", ts.table_header_font_color, { ts = ts.copy(table_header_font_color = it) }, txt, card, acc)
                     ColorPickerField("Шапка фон:", ts.table_header_bg, { ts = ts.copy(table_header_bg = it) }, txt, card, acc)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text("Ячейки: Выпуклые 3D (выкл=вдавл.)", color = txt, fontSize = 11.sp); Switch(checked = ts.table_cells_3d_raised, onCheckedChange = { ts = ts.copy(table_cells_3d_raised = it) }) }
                 }
                 SettingCard("4. Первый столбец (МЕСЯЦ)", inp, txt) {
                     SizeAndBoldRow(ts.table_month_font_size, { ts = ts.copy(table_month_font_size = it) }, ts.table_month_font_weight, { ts = ts.copy(table_month_font_weight = it) }, txt, card)
