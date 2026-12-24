@@ -108,8 +108,8 @@ fun CalendarSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Точка:", color = txt, fontSize = 11.sp); CompactInput("${st.dot_size}", { v -> v.toIntOrNull()?.let { st = st.copy(dot_size = it.coerceIn(4, 24)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
-                        Text("Текст:", color = txt, fontSize = 11.sp); CompactInput("${st.note_font_size}", { v -> v.toIntOrNull()?.let { st = st.copy(note_font_size = it.coerceIn(7, 18)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                        Text("Точка:", color = txt, fontSize = 11.sp); IntField(st.dot_size, { st = st.copy(dot_size = it) }, card, txt, Modifier.width(48.dp), 2, 40)
+                        Text("Текст:", color = txt, fontSize = 11.sp); IntField(st.note_font_size, { st = st.copy(note_font_size = it) }, card, txt, Modifier.width(48.dp))
                     }
                 }
             }
@@ -140,15 +140,15 @@ fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                     ColorPickerField("Фон блока:", ts.calc_box_bg, { ts = ts.copy(calc_box_bg = it) }, txt, card, acc)
                     ColorPickerField("Заголовок:", ts.calc_title_color, { ts = ts.copy(calc_title_color = it) }, txt, card, acc)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Р-р загол.:", color = txt, fontSize = 11.sp); CompactInput("${ts.calc_title_font_size}", { v -> v.toIntOrNull()?.let { ts = ts.copy(calc_title_font_size = it.coerceIn(9, 24)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
-                        Text("Полей:", color = txt, fontSize = 11.sp); CompactInput("${ts.calc_field_font_size}", { v -> v.toIntOrNull()?.let { ts = ts.copy(calc_field_font_size = it.coerceIn(9, 24)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                        Text("Р-р загол.:", color = txt, fontSize = 11.sp); IntField(ts.calc_title_font_size, { ts = ts.copy(calc_title_font_size = it) }, card, txt, Modifier.width(48.dp))
+                        Text("Полей:", color = txt, fontSize = 11.sp); IntField(ts.calc_field_font_size, { ts = ts.copy(calc_field_font_size = it) }, card, txt, Modifier.width(48.dp))
                     }
                     ColorPickerField("Фон полей С/ПО:", ts.calc_field_bg, { ts = ts.copy(calc_field_bg = it) }, txt, card, acc)
                     ColorPickerField("Текст полей:", ts.calc_field_text_color, { ts = ts.copy(calc_field_text_color = it) }, txt, card, acc)
                     ColorPickerField("Фон ДНЕЙ:", ts.calc_result_bg, { ts = ts.copy(calc_result_bg = it) }, txt, card, acc)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Р-р ДНЕЙ:", color = txt, fontSize = 11.sp)
-                        CompactInput("${ts.calc_result_font_size}", { v -> v.toIntOrNull()?.let { ts = ts.copy(calc_result_font_size = it.coerceIn(10, 36)) } }, card, txt, Modifier.width(48.dp), isNumber = true, center = true, fontSize = 11)
+                        IntField(ts.calc_result_font_size, { ts = ts.copy(calc_result_font_size = it) }, card, txt, Modifier.width(52.dp))
                     }
                     ColorPickerField("Цвет ДНЕЙ:", ts.calc_result_color, { ts = ts.copy(calc_result_color = it) }, txt, card, acc)
                 }
@@ -181,7 +181,7 @@ fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                     ColorPickerField("Цвет контура:", ts.table_highlight_border_color, { ts = ts.copy(table_highlight_border_color = it) }, txt, card, acc)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Толщина контура (dp):", color = txt, fontSize = 11.sp)
-                        CompactInput("${ts.table_highlight_border_width}", { v -> v.toIntOrNull()?.let { ts = ts.copy(table_highlight_border_width = it.coerceIn(0, 6)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                        IntField(ts.table_highlight_border_width, { ts = ts.copy(table_highlight_border_width = it) }, card, txt, Modifier.width(48.dp), 0, 12)
                     }
                     AlphaSliderRow("Прозрачность контура", ts.table_highlight_border_alpha, { ts = ts.copy(table_highlight_border_alpha = it) }, txt)
                 }

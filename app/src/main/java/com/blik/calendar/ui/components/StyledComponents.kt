@@ -109,10 +109,25 @@ fun SettingCard(title: String, cardBg: Color, txt: Color, content: @Composable C
 }
 
 @Composable
+fun IntField(value: Int, onValue: (Int) -> Unit, inpBg: Color, txt: Color, modifier: Modifier = Modifier.width(52.dp), min: Int = 4, max: Int = 99) {
+    var raw by remember { mutableStateOf(value.toString()) }
+    var lastExt by remember { mutableIntStateOf(value) }
+    if (value != lastExt) {
+        lastExt = value
+        if (raw.toIntOrNull() != value) raw = value.toString()
+    }
+    CompactInput(raw, { s ->
+        val d = s.filter(Char::isDigit).take(3)
+        raw = d
+        d.toIntOrNull()?.let { if (it in min..max) onValue(it) }
+    }, inpBg, txt, modifier, isNumber = true, center = true, fontSize = 11)
+}
+
+@Composable
 fun SizeAndBoldRow(size: Int, onSize: (Int) -> Unit, bold: Boolean, onBold: (Boolean) -> Unit, txt: Color, inpBg: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Размер:", color = txt, fontSize = 11.sp)
-        CompactInput(size.toString(), { v -> v.toIntOrNull()?.let { onSize(it.coerceIn(8, 36)) } }, inpBg, txt, Modifier.width(48.dp), isNumber = true, center = true, fontSize = 11)
+        IntField(size, onSize, inpBg, txt)
         Text("Жирный:", color = txt, fontSize = 11.sp)
         Checkbox(checked = bold, onCheckedChange = onBold, modifier = Modifier.size(24.dp))
     }
