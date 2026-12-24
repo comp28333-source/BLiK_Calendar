@@ -165,6 +165,8 @@ private fun TableContent(ctrl: CalendarController, ts: TableSettings, acc: Color
     TotalRow("ВСЕ ВРЕМЯ:", "$aTotal", ts.table_alltime_cell_bg, ts.table_alltime_font_color, ts.table_alltime_font_size, ts.table_alltime_font_weight)
 }
 
+}
+
 @Composable
 private fun TotalRow(label: String, value: String, bg: String, col: String, sz: Int, bold: Boolean) {
     val fw = if (bold) FontWeight.ExtraBold else FontWeight.Normal; val c = parseColorSafe(col)
