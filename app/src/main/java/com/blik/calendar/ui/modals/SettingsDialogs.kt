@@ -134,7 +134,7 @@ fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                 SettingCard("Интервалы (px)", inp, txt) {
                     @Composable fun GapFld(lbl: String, v: Int, set: (Int) -> Unit, m: Modifier) = Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(lbl, color = txt, fontSize = 10.sp, maxLines = 1)
-                        CompactInput("$v", { x -> x.toIntOrNull()?.let { set(it.coerceIn(0, 80)) } }, card, txt, Modifier.width(42.dp), isNumber = true, center = true, fontSize = 11)
+                        IntInput(v, set, card, txt, Modifier.width(44.dp), minVal = 0, maxVal = 80)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GapFld("Год↔Подсчёт:", ts.gap_year_calc_px, { ts = ts.copy(gap_year_calc_px = it) }, Modifier.weight(1f))

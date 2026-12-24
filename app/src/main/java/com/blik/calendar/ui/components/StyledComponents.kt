@@ -123,6 +123,22 @@ fun IntField(value: Int, onValue: (Int) -> Unit, inpBg: Color, txt: Color, modif
     }, inpBg, txt, modifier, isNumber = true, center = true, fontSize = 11)
 }
 
+
+@Composable
+fun IntInput(
+    value: Int, onValue: (Int) -> Unit, bg: Color, txt: Color,
+    modifier: Modifier = Modifier, minVal: Int = 0, maxVal: Int = 99, fontSize: Int = 11
+) {
+    var raw by remember { mutableStateOf(value.toString()) }
+    var lastSent by remember { mutableIntStateOf(value) }
+    LaunchedEffect(value) { if (value != lastSent) { raw = value.toString(); lastSent = value } }
+    CompactInput(raw, { s ->
+        val clean = s.filter(Char::isDigit).take(3); raw = clean
+        val parsed = if (clean.isEmpty()) minVal else (clean.toIntOrNull() ?: minVal).coerceIn(minVal, maxVal)
+        lastSent = parsed; onValue(parsed)
+    }, bg, txt, modifier, fontSize = fontSize, isNumber = true, center = true)
+}
+
 @Composable
 fun SizeAndBoldRow(size: Int, onSize: (Int) -> Unit, bold: Boolean, onBold: (Boolean) -> Unit, txt: Color, inpBg: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
