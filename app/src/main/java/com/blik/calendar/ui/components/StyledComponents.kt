@@ -24,15 +24,16 @@ import com.blik.calendar.theme.*
 fun StyledButton(
     text: String, style: VisualStyle, bg: Color, textColor: Color,
     accent: Color, isDark: Boolean, modifier: Modifier = Modifier,
-    fontSize: Int = 12, cornerDp: Dp = 10.dp, depthDp: Float = 3f, shadowDp: Float = 4f, onClick: () -> Unit
+    fontSize: Int = 12, cornerPct: Float = 36f, depthPct: Float = 45f, shadowPct: Float = 50f, onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(percent = (cornerPct * 0.5f).toInt().coerceIn(0, 50))
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .styledSurface(style, bg, accent, isDark, cornerDp, false, depthDp, shadowDp)
-            .clip(RoundedCornerShape(cornerDp))
+            .styledSurface(style, bg, accent, isDark, cornerPct, false, depthPct, shadowPct)
+            .clip(shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 9.dp)
+            .padding(horizontal = 8.dp, vertical = 10.dp)
     ) {
         Text(text, color = textColor, fontSize = fontSize.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -41,14 +42,14 @@ fun StyledButton(
 fun CompactInput(
     value: String, onValueChange: (String) -> Unit, bg: Color, textColor: Color,
     modifier: Modifier = Modifier, hint: String = "", fontSize: Int = 13,
-    isNumber: Boolean = false, center: Boolean = false, singleLine: Boolean = true
+    isNumber: Boolean = false, center: Boolean = false, singleLine: Boolean = true, showBorder: Boolean = true
 ) {
     BasicTextField(
         value = value, onValueChange = onValueChange, singleLine = singleLine,
         keyboardOptions = KeyboardOptions(keyboardType = if (isNumber) KeyboardType.Number else KeyboardType.Text),
         textStyle = TextStyle(color = textColor, fontSize = fontSize.sp, fontWeight = FontWeight.SemiBold, textAlign = if (center) TextAlign.Center else TextAlign.Start),
         cursorBrush = SolidColor(textColor),
-        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(bg).border(1.dp, textColor.copy(0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 6.dp),
+        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(bg).then(if (showBorder) Modifier.border(1.dp, textColor.copy(0.15f), RoundedCornerShape(8.dp)) else Modifier).padding(horizontal = 8.dp, vertical = 6.dp),
         decorationBox = { inner ->
             Box(contentAlignment = if (center) Alignment.Center else Alignment.CenterStart) {
                 if (value.isEmpty() && hint.isNotEmpty()) Text(hint, color = textColor.copy(0.45f), fontSize = fontSize.sp)

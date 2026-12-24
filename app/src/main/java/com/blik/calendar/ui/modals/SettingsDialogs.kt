@@ -44,15 +44,24 @@ fun CalendarSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                     ColorPickerField("Фон экрана:", st.bg_main, { st = st.copy(bg_main = it) }, txt, card, acc)
                     ColorPickerField("Фон панелей:", st.card_bg, { st = st.copy(card_bg = it) }, txt, card, acc)
                     ColorPickerField("Акцент:", st.accent_color, { st = st.copy(accent_color = it) }, txt, card, acc)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Скругление (dp):", color = txt, fontSize = 11.sp)
-                        CompactInput("${st.corner_radius}", { v -> v.toIntOrNull()?.let { st = st.copy(corner_radius = it.coerceIn(0, 28)) } }, card, txt, Modifier.width(48.dp), isNumber = true, center = true, fontSize = 11)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(parseColorSafe(st.bg_main)).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(48.dp).styledSurface(ctrl.visualStyle, parseColorSafe(st.day_cell_color), acc, ctrl.isDark, st.corner_percent, false, st.depth_percent, st.shadow_percent), contentAlignment = Alignment.Center) {
+                                    Text("15", color = parseColorSafe(st.day_font_color), fontSize = st.day_font_size.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Box(Modifier.size(48.dp).styledSurface(ctrl.visualStyle, parseColorSafe(st.today_cell_color), acc, ctrl.isDark, st.corner_percent, false, st.depth_percent, st.shadow_percent), contentAlignment = Alignment.Center) {
+                                    Text("24", color = parseColorSafe(st.today_font_color), fontSize = st.today_font_size.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                        Text("Скругление краёв: ${st.corner_percent.toInt()}%", color = txt, fontSize = 11.sp)
+                        Slider(value = st.corner_percent, onValueChange = { st = st.copy(corner_percent = it) }, valueRange = 0f..100f)
+                        Text("3D Объём: ${st.depth_percent.toInt()}%", color = txt, fontSize = 11.sp)
+                        Slider(value = st.depth_percent, onValueChange = { st = st.copy(depth_percent = it) }, valueRange = 0f..100f)
+                        Text("3D Тень: ${st.shadow_percent.toInt()}%", color = txt, fontSize = 11.sp)
+                        Slider(value = st.shadow_percent, onValueChange = { st = st.copy(shadow_percent = it) }, valueRange = 0f..100f)
                     }
-                    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(48.dp).styledSurface(ctrl.visualStyle, parseColorSafe(st.day_cell_color), acc, ctrl.isDark, st.corner_radius.dp, false, st.relief_depth, st.relief_shadow), contentAlignment = Alignment.Center) { Text("15", color = parseColorSafe(st.day_font_color), fontSize = st.day_font_size.sp, fontWeight = FontWeight.Bold) } }
-                    Text("3D Объём: ${String.format("%.1f", st.relief_depth)} dp", color = txt, fontSize = 11.sp)
-                    Slider(value = st.relief_depth, onValueChange = { st = st.copy(relief_depth = it) }, valueRange = 0f..12f)
-                    Text("3D Тень: ${String.format("%.1f", st.relief_shadow)} dp", color = txt, fontSize = 11.sp)
-                    Slider(value = st.relief_shadow, onValueChange = { st = st.copy(relief_shadow = it) }, valueRange = 0f..16f)
                 }
                 SettingCard("Заголовок «ДЕЖУРСТВО» и нижние кнопки", inp, txt) {
                     SizeAndBoldRow(st.header_title_size, { st = st.copy(header_title_size = it) }, true, {}, txt, card)
