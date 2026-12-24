@@ -31,7 +31,7 @@ fun CalendarScreen(
 ) {
     val cs = ctrl.calSettings
     val bgMain = parseColorSafe(cs.bg_main); val cardBg = parseColorSafe(cs.card_bg)
-    val acc = parseColorSafe(cs.accent_color); val cPct = cs.corner_percent; val dPct = cs.depth_percent; val sPct = cs.shadow_percent; val sh = RoundedCornerShape(percent = (cPct * 0.5f).toInt().coerceIn(0, 50))
+    val acc = parseColorSafe(cs.accent_color); val cPct = cs.corner_percent; val dPct = cs.depth_percent; val sPct = cs.shadow_percent; val cellSh = RoundedCornerShape(percent = (cPct * 0.5f).toInt().coerceIn(0, 50))
     val actBg = parseColorSafe(cs.action_btn_bg); val actTxt = parseColorSafe(cs.action_btn_text_color)
     var askClearMonth by remember { mutableStateOf(false) }
     var askPullConfirm by remember { mutableStateOf(false) }
@@ -115,7 +115,7 @@ private fun RoundIconBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 
 @Composable
 private fun CalendarGrid(ctrl: CalendarController, modifier: Modifier, onOpenNote: (String) -> Unit) {
-    val cs = ctrl.calSettings; val acc = parseColorSafe(cs.accent_color); val cPct = cs.corner_percent; val dPct = cs.depth_percent; val sPct = cs.shadow_percent; val sh = RoundedCornerShape(percent = (cPct * 0.5f).toInt().coerceIn(0, 50))
+    val cs = ctrl.calSettings; val acc = parseColorSafe(cs.accent_color); val cPct = cs.corner_percent; val dPct = cs.depth_percent; val sPct = cs.shadow_percent; val cellSh = RoundedCornerShape(percent = (cPct * 0.5f).toInt().coerceIn(0, 50))
     val firstDow = (LocalDate.of(ctrl.calYear, ctrl.calMonth, 1).dayOfWeek.value - 1)
     val totalDays = YearMonth.of(ctrl.calYear, ctrl.calMonth).lengthOfMonth()
     val prevYm = YearMonth.of(ctrl.calYear, ctrl.calMonth).minusMonths(1); val nextYm = YearMonth.of(ctrl.calYear, ctrl.calMonth).plusMonths(1)

@@ -23,11 +23,11 @@ import java.time.YearMonth
 @Composable
 fun TableScreen(ctrl: CalendarController, onClose: () -> Unit, onOpenTableSettings: () -> Unit) {
     val ts = ctrl.tableSettings; val cs = ctrl.calSettings
-    val bgMain = parseColorSafe(cs.bg_main); val acc = parseColorSafe(cs.accent_color); val cPct = cs.corner_percent; val dPct = cs.depth_percent; val sPct = cs.shadow_percent
+    val bgMain = parseColorSafe(cs.bg_main); val acc = parseColorSafe(cs.accent_color); val cPct = ctrl.calSettings.corner_percent; val dPct = ctrl.calSettings.depth_percent; val sPct = ctrl.calSettings.shadow_percent
     var pickerTarget by remember { mutableStateOf<Boolean?>(null) }
     var askClearYear by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(bgMain).statusBarsPadding().navigationBarsPadding().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth().styledSurface(ctrl.visualStyle, parseColorSafe(ts.year_header_bg), acc, ctrl.isDark, cs.corner_percent * 0.55f, false, cs.depth_percent, cs.shadow_percent).padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().styledSurface(ctrl.visualStyle, parseColorSafe(ts.year_header_bg), acc, ctrl.isDark, ctrl.calSettings.corner_percent * 0.55f, false, ctrl.calSettings.depth_percent, ctrl.calSettings.shadow_percent).padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StyledButton("💾", ctrl.visualStyle, Color(0xFF66BB6A), Color(0xFF0B2410), acc, ctrl.isDark, Modifier.size(36.dp), 15) { ctrl.showToast("Таблица сохранена"); onClose() }
                 StyledButton("✕", ctrl.visualStyle, Color(0xFFEF5350), Color(0xFF2E0808), acc, ctrl.isDark, Modifier.size(36.dp), 15) { onClose() }
@@ -43,7 +43,7 @@ fun TableScreen(ctrl: CalendarController, onClose: () -> Unit, onOpenTableSettin
             }
         }
         PeriodCalcCard(ctrl, ts, acc) { pickerTarget = it }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).styledSurface(ctrl.visualStyle, parseColorSafe(ts.table_bg), acc, ctrl.isDark, cs.corner_percent * 0.55f, false, cs.depth_percent, cs.shadow_percent).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).styledSurface(ctrl.visualStyle, parseColorSafe(ts.table_bg), acc, ctrl.isDark, ctrl.calSettings.corner_percent * 0.55f, false, ctrl.calSettings.depth_percent, ctrl.calSettings.shadow_percent).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             TableContent(ctrl, ts)
         }
     }
@@ -60,7 +60,7 @@ private fun PeriodCalcCard(ctrl: CalendarController, ts: TableSettings, acc: Col
     val endTxt = p?.end?.takeIf { it.contains("-") }?.split("-")?.let { "${it[2]}.${it[1]}.${it[0].takeLast(2)}" } ?: "дд.мм.гг"
     val diff = if (p != null) DateMath.calcPeriodDays(p.start, p.end) else null
     val resStr = when { diff == null -> "0"; diff >= 1 -> diff.toString(); else -> "ОШБ" }
-    Column(Modifier.fillMaxWidth().styledSurface(ctrl.visualStyle, parseColorSafe(ts.calc_box_bg), acc, ctrl.isDark, cs.corner_percent * 0.55f, false, cs.depth_percent, cs.shadow_percent).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().styledSurface(ctrl.visualStyle, parseColorSafe(ts.calc_box_bg), acc, ctrl.isDark, ctrl.calSettings.corner_percent * 0.55f, false, ctrl.calSettings.depth_percent, ctrl.calSettings.shadow_percent).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("ПОДСЧЕТ КОЛ-ВА ДНЕЙ ЗА ПЕРИОД:", color = parseColorSafe(ts.calc_title_color), fontSize = ts.calc_title_font_size.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("С-", color = parseColorSafe(ts.calc_field_text_color), fontSize = ts.calc_field_font_size.sp, fontWeight = FontWeight.Bold)
