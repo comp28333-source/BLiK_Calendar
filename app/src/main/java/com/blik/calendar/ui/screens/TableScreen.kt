@@ -65,16 +65,18 @@ private fun PeriodCalcCard(ctrl: CalendarController, ts: TableSettings, acc: Col
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("С-", color = parseColorSafe(ts.calc_field_text_color), fontSize = ts.calc_field_font_size.sp, fontWeight = FontWeight.Bold)
             Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(parseColorSafe(ts.calc_field_bg)).clickable { onPick(true) }.padding(vertical = 7.dp, horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                Text("📅 $startTxt", color = parseColorSafe(ts.calc_field_text_color), fontSize = ts.calc_field_font_size.sp, fontWeight = FontWeight.Bold)
+                Text("📅 $startTxt", color = parseColorSafe(ts.calc_field_text_color), fontSize = ts.calc_field_font_size.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             Text("ПО-", color = parseColorSafe(ts.calc_field_text_color), fontSize = ts.calc_field_font_size.sp, fontWeight = FontWeight.Bold)
             Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(parseColorSafe(ts.calc_field_bg)).clickable { onPick(false) }.padding(vertical = 7.dp, horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                Text("📅 $endTxt", color = parseColorSafe(ts.calc_field_text_color), fontSize = ts.calc_field_font_size.sp, fontWeight = FontWeight.Bold)
+                Text("📅 $endTxt", color = parseColorSafe(ts.calc_field_text_color), fontSize = ts.calc_field_font_size.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
-            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(parseColorSafe(ts.calc_result_bg)).padding(horizontal = 8.dp, vertical = 7.dp)) {
-                Text("ДН: $resStr", color = if (diff != null && diff < 1) Color(0xFFEF4444) else parseColorSafe(ts.calc_result_color), fontSize = ts.calc_result_font_size.sp, fontWeight = FontWeight.ExtraBold)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(parseColorSafe(ts.calc_result_bg)).padding(horizontal = 12.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+                Text("ДНЕЙ: $resStr", color = if (diff != null && diff < 1) Color(0xFFEF4444) else parseColorSafe(ts.calc_result_color), fontSize = ts.calc_result_font_size.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
-            StyledButton("✕", ctrl.visualStyle, parseColorSafe(ts.calc_field_bg), Color(0xFFEF4444), acc, ctrl.isDark, Modifier.size(32.dp), 12) { ctrl.clearPeriod() }
+            StyledButton("✕", ctrl.visualStyle, parseColorSafe(ts.calc_field_bg), Color(0xFFEF4444), acc, ctrl.isDark, Modifier.size(36.dp), 13) { ctrl.clearPeriod() }
         }
     }
 }

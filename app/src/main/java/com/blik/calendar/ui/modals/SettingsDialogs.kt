@@ -146,6 +146,10 @@ fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                     ColorPickerField("Фон полей С/ПО:", ts.calc_field_bg, { ts = ts.copy(calc_field_bg = it) }, txt, card, acc)
                     ColorPickerField("Текст полей:", ts.calc_field_text_color, { ts = ts.copy(calc_field_text_color = it) }, txt, card, acc)
                     ColorPickerField("Фон ДНЕЙ:", ts.calc_result_bg, { ts = ts.copy(calc_result_bg = it) }, txt, card, acc)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Р-р ДНЕЙ:", color = txt, fontSize = 11.sp)
+                        CompactInput("${ts.calc_result_font_size}", { v -> v.toIntOrNull()?.let { ts = ts.copy(calc_result_font_size = it.coerceIn(10, 36)) } }, card, txt, Modifier.width(48.dp), isNumber = true, center = true, fontSize = 11)
+                    }
                     ColorPickerField("Цвет ДНЕЙ:", ts.calc_result_color, { ts = ts.copy(calc_result_color = it) }, txt, card, acc)
                 }
                 SettingCard("3. Фон контейнера и Шапка таблицы", inp, txt) {

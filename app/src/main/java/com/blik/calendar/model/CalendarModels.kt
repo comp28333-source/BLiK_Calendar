@@ -97,7 +97,7 @@ data class TableSettings(
     val calc_field_font_size: Int = 14,
     val calc_result_bg: String = "#191E26",
     val calc_result_color: String = "#007AFF",
-    val calc_result_font_size: Int = 14,
+    val calc_result_font_size: Int = 18,
     val table_header_bg: String = "#262D39",
     val table_header_font_size: Int = 12,
     val table_header_font_color: String = "#8D99AB",
