@@ -130,7 +130,13 @@ data class TableSettings(
     val table_highlight_font_size: Int = 13,
     val table_highlight_font_color: String = "#FFFFFF",
     val table_highlight_font_weight: Boolean = true,
-    val table_cells_3d_raised: Boolean = true
+    val table_cells_3d_raised: Boolean = true,
+    val gap_year_calc_px: Int = 14,
+    val gap_calc_table_px: Int = 14,
+    val gap_tbl_head_px: Int = 12,
+    val gap_tbl_rows_px: Int = 10,
+    val gap_tbl_totals_px: Int = 12,
+    val gap_totals_between_px: Int = 10
 )
 @Immutable
 @Serializable

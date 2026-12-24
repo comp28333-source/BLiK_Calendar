@@ -129,14 +129,32 @@ fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
     val inp = parseColorSafe(cs.other_cell_color); val acc = parseColorSafe(cs.accent_color)
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).clip(RoundedCornerShape(16.dp)).background(card).border(1.dp, acc.copy(0.45f), RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("ПОЛНЫЕ НАСТРОЙКИ ТАБЛИЦЫ", color = txt, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            Text("НАСТРОЙКИ ТАБЛИЦЫ", color = txt, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingCard("1. Блок «Год» (шапка таблицы)", inp, txt) {
+                SettingCard("Интервалы (px)", inp, txt) {
+                    @Composable fun GapFld(lbl: String, v: Int, set: (Int) -> Unit, m: Modifier) = Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(lbl, color = txt, fontSize = 10.sp, maxLines = 1)
+                        CompactInput("$v", { x -> x.toIntOrNull()?.let { set(it.coerceIn(0, 80)) } }, card, txt, Modifier.width(42.dp), isNumber = true, center = true, fontSize = 11)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GapFld("Год↔Подсчёт:", ts.gap_year_calc_px, { ts = ts.copy(gap_year_calc_px = it) }, Modifier.weight(1f))
+                        GapFld("Подсч.↔Табл.:", ts.gap_calc_table_px, { ts = ts.copy(gap_calc_table_px = it) }, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GapFld("Шапка↔Стр.:", ts.gap_tbl_head_px, { ts = ts.copy(gap_tbl_head_px = it) }, Modifier.weight(1f))
+                        GapFld("Строки табл.:", ts.gap_tbl_rows_px, { ts = ts.copy(gap_tbl_rows_px = it) }, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GapFld("Табл.↔ГОД:", ts.gap_tbl_totals_px, { ts = ts.copy(gap_tbl_totals_px = it) }, Modifier.weight(1f))
+                        GapFld("ГОД↔Все вр.:", ts.gap_totals_between_px, { ts = ts.copy(gap_totals_between_px = it) }, Modifier.weight(1f))
+                    }
+                }
+                SettingCard("1. Год (шапка)", inp, txt) {
                     SizeAndBoldRow(ts.year_header_font_size, { ts = ts.copy(year_header_font_size = it) }, ts.year_header_font_weight, { ts = ts.copy(year_header_font_weight = it) }, txt, card)
                     ColorPickerField("Шрифт:", ts.year_header_font_color, { ts = ts.copy(year_header_font_color = it) }, txt, card, acc)
                     ColorPickerField("Фон:", ts.year_header_bg, { ts = ts.copy(year_header_bg = it) }, txt, card, acc)
                 }
-                SettingCard("2. Подсчёт количества дней", inp, txt) {
+                SettingCard("2. Подсчёт дней", inp, txt) {
                     ColorPickerField("Фон блока:", ts.calc_box_bg, { ts = ts.copy(calc_box_bg = it) }, txt, card, acc)
                     ColorPickerField("Заголовок:", ts.calc_title_color, { ts = ts.copy(calc_title_color = it) }, txt, card, acc)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -152,39 +170,39 @@ fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                     }
                     ColorPickerField("Цвет ДНЕЙ:", ts.calc_result_color, { ts = ts.copy(calc_result_color = it) }, txt, card, acc)
                 }
-                SettingCard("3. Фон контейнера и Шапка таблицы", inp, txt) {
+                SettingCard("3. Таблица и шапка", inp, txt) {
                     ColorPickerField("Фон таблицы:", ts.table_bg, { ts = ts.copy(table_bg = it) }, txt, card, acc)
                     SizeAndBoldRow(ts.table_header_font_size, { ts = ts.copy(table_header_font_size = it) }, ts.table_header_font_weight, { ts = ts.copy(table_header_font_weight = it) }, txt, card)
                     ColorPickerField("Шапка текст:", ts.table_header_font_color, { ts = ts.copy(table_header_font_color = it) }, txt, card, acc)
                     ColorPickerField("Шапка фон:", ts.table_header_bg, { ts = ts.copy(table_header_bg = it) }, txt, card, acc)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text("Ячейки: Выпуклые 3D (выкл=вдавл.)", color = txt, fontSize = 11.sp); Switch(checked = ts.table_cells_3d_raised, onCheckedChange = { ts = ts.copy(table_cells_3d_raised = it) }) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text("3D выпуклые ячейки (выкл=вдавл.)", color = txt, fontSize = 11.sp); Switch(checked = ts.table_cells_3d_raised, onCheckedChange = { ts = ts.copy(table_cells_3d_raised = it) }) }
                 }
-                SettingCard("4. Первый столбец (МЕСЯЦ)", inp, txt) {
+                SettingCard("4. Столбец МЕСЯЦ", inp, txt) {
                     SizeAndBoldRow(ts.table_month_font_size, { ts = ts.copy(table_month_font_size = it) }, ts.table_month_font_weight, { ts = ts.copy(table_month_font_weight = it) }, txt, card)
                     ColorPickerField("Текст:", ts.table_month_font_color, { ts = ts.copy(table_month_font_color = it) }, txt, card, acc)
                     ColorPickerField("Фон:", ts.table_month_cell_bg, { ts = ts.copy(table_month_cell_bg = it) }, txt, card, acc)
                 }
-                SettingCard("5. Ячейки дат (С- / -ПО)", inp, txt) {
+                SettingCard("5. Ячейки С- / -ПО", inp, txt) {
                     SizeAndBoldRow(ts.table_cell_font_size, { ts = ts.copy(table_cell_font_size = it) }, ts.table_cell_font_weight, { ts = ts.copy(table_cell_font_weight = it) }, txt, card)
                     ColorPickerField("Текст:", ts.table_cell_font_color, { ts = ts.copy(table_cell_font_color = it) }, txt, card, acc)
                     ColorPickerField("Фон:", ts.table_cell_bg, { ts = ts.copy(table_cell_bg = it) }, txt, card, acc)
                 }
-                SettingCard("6. Последний столбец (ДНЕЙ)", inp, txt) {
+                SettingCard("6. Столбец ДНЕЙ", inp, txt) {
                     SizeAndBoldRow(ts.table_result_font_size, { ts = ts.copy(table_result_font_size = it) }, ts.table_result_font_weight, { ts = ts.copy(table_result_font_weight = it) }, txt, card)
                     ColorPickerField("Текст:", ts.table_result_font_color, { ts = ts.copy(table_result_font_color = it) }, txt, card, acc)
                     ColorPickerField("Фон:", ts.table_result_cell_bg, { ts = ts.copy(table_result_cell_bg = it) }, txt, card, acc)
                 }
-                SettingCard("7. Текущий месяц (сплошная полоса)", inp, txt) {
+                SettingCard("7. Текущий месяц (полоса)", inp, txt) {
                     SizeAndBoldRow(ts.table_highlight_font_size, { ts = ts.copy(table_highlight_font_size = it) }, ts.table_highlight_font_weight, { ts = ts.copy(table_highlight_font_weight = it) }, txt, card)
                     ColorPickerField("Шрифт полосы:", ts.table_highlight_font_color, { ts = ts.copy(table_highlight_font_color = it) }, txt, card, acc)
                     ColorPickerField("Цвет полосы:", ts.table_highlight_row_bg, { ts = ts.copy(table_highlight_row_bg = it) }, txt, card, acc)
-                    AlphaSliderRow("Прозрачность полосы", ts.table_highlight_row_alpha, { ts = ts.copy(table_highlight_row_alpha = it) }, txt)
+                    AlphaSliderRow("Прозр. полосы", ts.table_highlight_row_alpha, { ts = ts.copy(table_highlight_row_alpha = it) }, txt)
                     ColorPickerField("Цвет контура:", ts.table_highlight_border_color, { ts = ts.copy(table_highlight_border_color = it) }, txt, card, acc)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Толщина контура (dp):", color = txt, fontSize = 11.sp)
+                        Text("Контур (dp):", color = txt, fontSize = 11.sp)
                         IntField(ts.table_highlight_border_width, { ts = ts.copy(table_highlight_border_width = it) }, card, txt, Modifier.width(48.dp), 0, 12)
                     }
-                    AlphaSliderRow("Прозрачность контура", ts.table_highlight_border_alpha, { ts = ts.copy(table_highlight_border_alpha = it) }, txt)
+                    AlphaSliderRow("Прозр. контура", ts.table_highlight_border_alpha, { ts = ts.copy(table_highlight_border_alpha = it) }, txt)
                 }
                 SettingCard("8. Итого «ГОД»", inp, txt) {
                     SizeAndBoldRow(ts.table_total_font_size, { ts = ts.copy(table_total_font_size = it) }, ts.table_total_font_weight, { ts = ts.copy(table_total_font_weight = it) }, txt, card)

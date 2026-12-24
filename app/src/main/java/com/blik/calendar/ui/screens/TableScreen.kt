@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import com.blik.calendar.data.DateMath
@@ -26,7 +27,8 @@ fun TableScreen(ctrl: CalendarController, onClose: () -> Unit, onOpenTableSettin
     val bgMain = parseColorSafe(cs.bg_main); val acc = parseColorSafe(cs.accent_color); val cPct = ctrl.calSettings.corner_percent; val dPct = ctrl.calSettings.depth_percent; val sPct = ctrl.calSettings.shadow_percent
     var pickerTarget by remember { mutableStateOf<Boolean?>(null) }
     var askClearYear by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(bgMain).statusBarsPadding().navigationBarsPadding().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val d = LocalDensity.current; fun px(v: Int) = with(d) { v.coerceIn(0, 80).toDp() }
+    Column(Modifier.fillMaxSize().background(bgMain).statusBarsPadding().navigationBarsPadding().padding(10.dp)) {
         Row(Modifier.fillMaxWidth().styledSurface(ctrl.visualStyle, parseColorSafe(ts.year_header_bg), acc, ctrl.isDark, ctrl.calSettings.corner_percent * 0.55f, false, ctrl.calSettings.depth_percent, ctrl.calSettings.shadow_percent).padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StyledButton("💾", ctrl.visualStyle, Color(0xFF66BB6A), Color(0xFF0B2410), acc, ctrl.isDark, Modifier.size(36.dp), 15) { ctrl.showToast("Таблица сохранена"); onClose() }
@@ -42,7 +44,9 @@ fun TableScreen(ctrl: CalendarController, onClose: () -> Unit, onOpenTableSettin
                 StyledButton("⚙", ctrl.visualStyle, parseColorSafe(ts.year_header_bg), parseColorSafe(ts.year_header_font_color), acc, ctrl.isDark, Modifier.size(36.dp), 15) { onOpenTableSettings() }
             }
         }
+        Spacer(Modifier.height(px(ts.gap_year_calc_px)))
         PeriodCalcCard(ctrl, ts, acc) { pickerTarget = it }
+        Spacer(Modifier.height(px(ts.gap_calc_table_px)))
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).styledSurface(ctrl.visualStyle, parseColorSafe(ts.table_bg), acc, ctrl.isDark, ctrl.calSettings.corner_percent * 0.55f, false, ctrl.calSettings.depth_percent, ctrl.calSettings.shadow_percent).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             TableContent(ctrl, ts)
         }
@@ -93,6 +97,8 @@ private fun TableContent(ctrl: CalendarController, ts: TableSettings) {
             }
         }
     }
+    val d = LocalDensity.current; fun px(v: Int) = with(d) { v.coerceIn(0, 80).toDp() }
+    Spacer(Modifier.height(px(ts.gap_tbl_head_px)))
     val now = LocalDate.now(); val targetM = if (ctrl.calYear == now.year) now.monthValue else ctrl.calMonth
     val yMap = ctrl.calDb.table_ranges[ctrl.calYear.toString()] ?: emptyMap()
     for (m in 1..12) {
@@ -121,7 +127,10 @@ private fun TableContent(ctrl: CalendarController, ts: TableSettings) {
             }
         }
     }
+        if (m < 12) Spacer(Modifier.height(px(ts.gap_tbl_rows_px)))
+    Spacer(Modifier.height(px(ts.gap_tbl_totals_px)))
     TotalRow(ctrl, "ГОД:", "${DateMath.calcYearDays(ctrl.calYear, ctrl.calDb.table_ranges)}", ts.table_total_cell_bg, ts.table_total_font_color, ts.table_total_font_size, ts.table_total_font_weight)
+    Spacer(Modifier.height(px(ts.gap_totals_between_px)))
     TotalRow(ctrl, "ВСЕ ВРЕМЯ:", "${DateMath.calcAllTimeDays(ctrl.calDb.table_ranges)}", ts.table_alltime_cell_bg, ts.table_alltime_font_color, ts.table_alltime_font_size, ts.table_alltime_font_weight)
 }
 
@@ -138,6 +147,8 @@ private fun TotalRow(ctrl: CalendarController, label: String, value: String, bg:
 @Composable
 private fun RangeCalendarPickerDialog(ctrl: CalendarController, isStart: Boolean, onDismiss: () -> Unit) {
     val cs = ctrl.calSettings; val card = parseColorSafe(cs.card_bg); val txt = parseColorSafe(cs.day_font_color); val acc = parseColorSafe(cs.accent_color)
+    val d = LocalDensity.current; fun px(v: Int) = with(d) { v.coerceIn(0, 80).toDp() }
+    Spacer(Modifier.height(px(ts.gap_tbl_head_px)))
     val now = LocalDate.now(); val selIso = if (isStart) ctrl.calDb.custom_range_period?.start else ctrl.calDb.custom_range_period?.end
     var pYear by remember { mutableIntStateOf(ctrl.calYear) }; var pMonth by remember { mutableIntStateOf(ctrl.calMonth) }
     val firstDow = LocalDate.of(pYear, pMonth, 1).dayOfWeek.value - 1; val totalDays = YearMonth.of(pYear, pMonth).lengthOfMonth()
