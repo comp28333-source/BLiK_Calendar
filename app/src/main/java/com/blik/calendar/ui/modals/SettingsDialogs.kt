@@ -1,0 +1,188 @@
+package com.blik.calendar.ui.modals
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.window.Dialog
+import com.blik.calendar.model.*
+import com.blik.calendar.theme.parseColorSafe
+import com.blik.calendar.ui.CalendarController
+import com.blik.calendar.ui.components.*
+
+@Composable
+fun CalendarSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
+    var st by remember(ctrl.visualStyle, ctrl.isDark, ctrl.calSettings) { mutableStateOf(ctrl.calSettings) }
+    val card = parseColorSafe(st.card_bg); val txt = parseColorSafe(st.day_font_color)
+    val inp = parseColorSafe(st.other_cell_color); val acc = parseColorSafe(st.accent_color)
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).clip(RoundedCornerShape(16.dp)).background(card).border(1.dp, acc.copy(0.45f), RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("НАСТРОЙКИ КАЛЕНДАРЯ", color = txt, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingCard("Тема оформления и режим", inp, txt) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (ctrl.isDark) "Тёмная тема" else "Светлая тема", color = txt, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Switch(checked = ctrl.isDark, onCheckedChange = { ctrl.toggleDarkLight() })
+                    }
+                    VisualStyle.entries.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            pair.forEach { vs ->
+                                val sel = vs == ctrl.visualStyle
+                                StyledButton(vs.title, vs, if (sel) acc.copy(0.28f) else card, if (sel) acc else txt, acc, ctrl.isDark, Modifier.weight(1f), 11) { ctrl.selectStyle(vs) }
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+                SettingCard("Общие цвета и геометрия", inp, txt) {
+                    ColorPickerField("Фон экрана:", st.bg_main, { st = st.copy(bg_main = it) }, txt, card, acc)
+                    ColorPickerField("Фон панелей:", st.card_bg, { st = st.copy(card_bg = it) }, txt, card, acc)
+                    ColorPickerField("Акцент:", st.accent_color, { st = st.copy(accent_color = it) }, txt, card, acc)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Скругление (dp):", color = txt, fontSize = 11.sp)
+                        CompactInput("${st.corner_radius}", { v -> v.toIntOrNull()?.let { st = st.copy(corner_radius = it.coerceIn(0, 28)) } }, card, txt, Modifier.width(48.dp), isNumber = true, center = true, fontSize = 11)
+                    }
+                }
+                SettingCard("Заголовок «ДЕЖУРСТВО» и нижние кнопки", inp, txt) {
+                    SizeAndBoldRow(st.header_title_size, { st = st.copy(header_title_size = it) }, true, {}, txt, card)
+                    ColorPickerField("Цвет заголовка:", st.header_title_color, { st = st.copy(header_title_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон кнопок:", st.action_btn_bg, { st = st.copy(action_btn_bg = it) }, txt, card, acc)
+                    ColorPickerField("Текст кнопок:", st.action_btn_text_color, { st = st.copy(action_btn_text_color = it) }, txt, card, acc)
+                }
+                SettingCard("Панель месяца", inp, txt) {
+                    SizeAndBoldRow(st.month_font_size, { st = st.copy(month_font_size = it) }, st.month_font_weight, { st = st.copy(month_font_weight = it) }, txt, card)
+                    ColorPickerField("Шрифт:", st.month_font_color, { st = st.copy(month_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", st.month_cell_color, { st = st.copy(month_cell_color = it) }, txt, card, acc)
+                }
+                SettingCard("Дни недели", inp, txt) {
+                    SizeAndBoldRow(st.weekday_font_size, { st = st.copy(weekday_font_size = it) }, st.weekday_font_weight, { st = st.copy(weekday_font_weight = it) }, txt, card)
+                    ColorPickerField("Шрифт:", st.weekday_font_color, { st = st.copy(weekday_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", st.weekday_cell_color, { st = st.copy(weekday_cell_color = it) }, txt, card, acc)
+                }
+                SettingCard("Числа месяца", inp, txt) {
+                    SizeAndBoldRow(st.day_font_size, { st = st.copy(day_font_size = it) }, st.day_font_weight, { st = st.copy(day_font_weight = it) }, txt, card)
+                    ColorPickerField("Шрифт:", st.day_font_color, { st = st.copy(day_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", st.day_cell_color, { st = st.copy(day_cell_color = it) }, txt, card, acc)
+                }
+                SettingCard("Текущий день", inp, txt) {
+                    SizeAndBoldRow(st.today_font_size, { st = st.copy(today_font_size = it) }, st.today_font_weight, { st = st.copy(today_font_weight = it) }, txt, card)
+                    ColorPickerField("Шрифт:", st.today_font_color, { st = st.copy(today_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", st.today_cell_color, { st = st.copy(today_cell_color = it) }, txt, card, acc)
+                }
+                SettingCard("Чужие дни и Выходные", inp, txt) {
+                    SizeAndBoldRow(st.other_day_font_size, { st = st.copy(other_day_font_size = it) }, st.other_day_font_weight, { st = st.copy(other_day_font_weight = it) }, txt, card)
+                    ColorPickerField("Чужие текст:", st.other_day_font_color, { st = st.copy(other_day_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Чужие фон:", st.other_cell_color, { st = st.copy(other_cell_color = it) }, txt, card, acc)
+                    ColorPickerField("Выходные текст:", st.weekend_font_color, { st = st.copy(weekend_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Выходные фон:", st.weekend_cell_color, { st = st.copy(weekend_cell_color = it) }, txt, card, acc)
+                }
+                SettingCard("Заметки и точки", inp, txt) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("Цветные точки", "Текст заметки").forEach { m ->
+                            StyledButton(m, ctrl.visualStyle, if (st.note_display_mode == m) acc.copy(0.25f) else card, if (st.note_display_mode == m) acc else txt, acc, ctrl.isDark, Modifier.weight(1f), 11) { st = st.copy(note_display_mode = m) }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("Сфера с бликом", "Плоская точка").forEach { s ->
+                            StyledButton(s, ctrl.visualStyle, if (st.dot_3d_style == s) acc.copy(0.25f) else card, if (st.dot_3d_style == s) acc else txt, acc, ctrl.isDark, Modifier.weight(1f), 11) { st = st.copy(dot_3d_style = s) }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Точка:", color = txt, fontSize = 11.sp); CompactInput("${st.dot_size}", { v -> v.toIntOrNull()?.let { st = st.copy(dot_size = it.coerceIn(4, 24)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                        Text("Текст:", color = txt, fontSize = 11.sp); CompactInput("${st.note_font_size}", { v -> v.toIntOrNull()?.let { st = st.copy(note_font_size = it.coerceIn(7, 18)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                    }
+                }
+            }
+            StyledButton("СОХРАНИТЬ", ctrl.visualStyle, Color(0xFF66BB6A), Color(0xFF0B2410), acc, ctrl.isDark, Modifier.fillMaxWidth()) { ctrl.saveCalSettings(st); onDismiss() }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StyledButton("СБРОСИТЬ", ctrl.visualStyle, Color(0xFF42A5F5), Color(0xFF0A1D36), acc, ctrl.isDark, Modifier.weight(1f)) { ctrl.resetCalSettings(); onDismiss() }
+                StyledButton("ОТМЕНА", ctrl.visualStyle, Color(0xFFEF5350), Color(0xFF2E0808), acc, ctrl.isDark, Modifier.weight(1f)) { onDismiss() }
+            }
+        }
+    }
+}
+
+@Composable
+fun TableSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
+    var ts by remember(ctrl.visualStyle, ctrl.isDark, ctrl.tableSettings) { mutableStateOf(ctrl.tableSettings) }
+    val cs = ctrl.calSettings; val card = parseColorSafe(cs.card_bg); val txt = parseColorSafe(cs.day_font_color)
+    val inp = parseColorSafe(cs.other_cell_color); val acc = parseColorSafe(cs.accent_color)
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).clip(RoundedCornerShape(16.dp)).background(card).border(1.dp, acc.copy(0.45f), RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("ПОЛНЫЕ НАСТРОЙКИ ТАБЛИЦЫ", color = txt, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingCard("1. Блок «Год» (шапка таблицы)", inp, txt) {
+                    SizeAndBoldRow(ts.year_header_font_size, { ts = ts.copy(year_header_font_size = it) }, ts.year_header_font_weight, { ts = ts.copy(year_header_font_weight = it) }, txt, card)
+                    ColorPickerField("Шрифт:", ts.year_header_font_color, { ts = ts.copy(year_header_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", ts.year_header_bg, { ts = ts.copy(year_header_bg = it) }, txt, card, acc)
+                }
+                SettingCard("2. Подсчёт количества дней", inp, txt) {
+                    ColorPickerField("Фон блока:", ts.calc_box_bg, { ts = ts.copy(calc_box_bg = it) }, txt, card, acc)
+                    ColorPickerField("Заголовок:", ts.calc_title_color, { ts = ts.copy(calc_title_color = it) }, txt, card, acc)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Р-р загол.:", color = txt, fontSize = 11.sp); CompactInput("${ts.calc_title_font_size}", { v -> v.toIntOrNull()?.let { ts = ts.copy(calc_title_font_size = it.coerceIn(9, 24)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                        Text("Полей:", color = txt, fontSize = 11.sp); CompactInput("${ts.calc_field_font_size}", { v -> v.toIntOrNull()?.let { ts = ts.copy(calc_field_font_size = it.coerceIn(9, 24)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                    }
+                    ColorPickerField("Фон полей С/ПО:", ts.calc_field_bg, { ts = ts.copy(calc_field_bg = it) }, txt, card, acc)
+                    ColorPickerField("Текст полей:", ts.calc_field_text_color, { ts = ts.copy(calc_field_text_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон ДНЕЙ:", ts.calc_result_bg, { ts = ts.copy(calc_result_bg = it) }, txt, card, acc)
+                    ColorPickerField("Цвет ДНЕЙ:", ts.calc_result_color, { ts = ts.copy(calc_result_color = it) }, txt, card, acc)
+                }
+                SettingCard("3. Фон контейнера и Шапка таблицы", inp, txt) {
+                    ColorPickerField("Фон таблицы:", ts.table_bg, { ts = ts.copy(table_bg = it) }, txt, card, acc)
+                    SizeAndBoldRow(ts.table_header_font_size, { ts = ts.copy(table_header_font_size = it) }, ts.table_header_font_weight, { ts = ts.copy(table_header_font_weight = it) }, txt, card)
+                    ColorPickerField("Шапка текст:", ts.table_header_font_color, { ts = ts.copy(table_header_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Шапка фон:", ts.table_header_bg, { ts = ts.copy(table_header_bg = it) }, txt, card, acc)
+                }
+                SettingCard("4. Первый столбец (МЕСЯЦ)", inp, txt) {
+                    SizeAndBoldRow(ts.table_month_font_size, { ts = ts.copy(table_month_font_size = it) }, ts.table_month_font_weight, { ts = ts.copy(table_month_font_weight = it) }, txt, card)
+                    ColorPickerField("Текст:", ts.table_month_font_color, { ts = ts.copy(table_month_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", ts.table_month_cell_bg, { ts = ts.copy(table_month_cell_bg = it) }, txt, card, acc)
+                }
+                SettingCard("5. Ячейки дат (С- / -ПО)", inp, txt) {
+                    SizeAndBoldRow(ts.table_cell_font_size, { ts = ts.copy(table_cell_font_size = it) }, ts.table_cell_font_weight, { ts = ts.copy(table_cell_font_weight = it) }, txt, card)
+                    ColorPickerField("Текст:", ts.table_cell_font_color, { ts = ts.copy(table_cell_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", ts.table_cell_bg, { ts = ts.copy(table_cell_bg = it) }, txt, card, acc)
+                }
+                SettingCard("6. Последний столбец (ДНЕЙ)", inp, txt) {
+                    SizeAndBoldRow(ts.table_result_font_size, { ts = ts.copy(table_result_font_size = it) }, ts.table_result_font_weight, { ts = ts.copy(table_result_font_weight = it) }, txt, card)
+                    ColorPickerField("Текст:", ts.table_result_font_color, { ts = ts.copy(table_result_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", ts.table_result_cell_bg, { ts = ts.copy(table_result_cell_bg = it) }, txt, card, acc)
+                }
+                SettingCard("7. Текущий месяц (сплошная полоса)", inp, txt) {
+                    SizeAndBoldRow(ts.table_highlight_font_size, { ts = ts.copy(table_highlight_font_size = it) }, ts.table_highlight_font_weight, { ts = ts.copy(table_highlight_font_weight = it) }, txt, card)
+                    ColorPickerField("Шрифт полосы:", ts.table_highlight_font_color, { ts = ts.copy(table_highlight_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Цвет полосы:", ts.table_highlight_row_bg, { ts = ts.copy(table_highlight_row_bg = it) }, txt, card, acc)
+                    AlphaSliderRow("Прозрачность полосы", ts.table_highlight_row_alpha, { ts = ts.copy(table_highlight_row_alpha = it) }, txt)
+                    ColorPickerField("Цвет контура:", ts.table_highlight_border_color, { ts = ts.copy(table_highlight_border_color = it) }, txt, card, acc)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Толщина контура (dp):", color = txt, fontSize = 11.sp)
+                        CompactInput("${ts.table_highlight_border_width}", { v -> v.toIntOrNull()?.let { ts = ts.copy(table_highlight_border_width = it.coerceIn(0, 6)) } }, card, txt, Modifier.width(44.dp), isNumber = true, center = true, fontSize = 11)
+                    }
+                    AlphaSliderRow("Прозрачность контура", ts.table_highlight_border_alpha, { ts = ts.copy(table_highlight_border_alpha = it) }, txt)
+                }
+                SettingCard("8. Итого «ГОД»", inp, txt) {
+                    SizeAndBoldRow(ts.table_total_font_size, { ts = ts.copy(table_total_font_size = it) }, ts.table_total_font_weight, { ts = ts.copy(table_total_font_weight = it) }, txt, card)
+                    ColorPickerField("Текст:", ts.table_total_font_color, { ts = ts.copy(table_total_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", ts.table_total_cell_bg, { ts = ts.copy(table_total_cell_bg = it) }, txt, card, acc)
+                }
+                SettingCard("9. Итого «ВСЕ ВРЕМЯ»", inp, txt) {
+                    SizeAndBoldRow(ts.table_alltime_font_size, { ts = ts.copy(table_alltime_font_size = it) }, ts.table_alltime_font_weight, { ts = ts.copy(table_alltime_font_weight = it) }, txt, card)
+                    ColorPickerField("Текст:", ts.table_alltime_font_color, { ts = ts.copy(table_alltime_font_color = it) }, txt, card, acc)
+                    ColorPickerField("Фон:", ts.table_alltime_cell_bg, { ts = ts.copy(table_alltime_cell_bg = it) }, txt, card, acc)
+                }
+            }
+            StyledButton("СОХРАНИТЬ", ctrl.visualStyle, Color(0xFF66BB6A), Color(0xFF0B2410), acc, ctrl.isDark, Modifier.fillMaxWidth()) { ctrl.saveTableSettings(ts); onDismiss() }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StyledButton("СБРОСИТЬ", ctrl.visualStyle, Color(0xFF42A5F5), Color(0xFF0A1D36), acc, ctrl.isDark, Modifier.weight(1f)) { ctrl.resetTableSettings(); onDismiss() }
+                StyledButton("ОТМЕНА", ctrl.visualStyle, Color(0xFFEF5350), Color(0xFF2E0808), acc, ctrl.isDark, Modifier.weight(1f)) { onDismiss() }
+            }
+        }
+    }
+}

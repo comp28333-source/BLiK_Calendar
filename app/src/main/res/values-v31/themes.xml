@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Dezhurstvo" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#181C23</item>
+        <item name="android:windowSplashScreenBackground">#181C23</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_logo</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    </style>
+</resources>
