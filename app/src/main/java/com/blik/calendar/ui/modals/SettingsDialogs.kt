@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import com.blik.calendar.model.*
-import com.blik.calendar.theme.parseColorSafe
+import com.blik.calendar.theme.*
 import com.blik.calendar.ui.CalendarController
 import com.blik.calendar.ui.components.*
 
@@ -48,6 +48,11 @@ fun CalendarSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
                         Text("Скругление (dp):", color = txt, fontSize = 11.sp)
                         CompactInput("${st.corner_radius}", { v -> v.toIntOrNull()?.let { st = st.copy(corner_radius = it.coerceIn(0, 28)) } }, card, txt, Modifier.width(48.dp), isNumber = true, center = true, fontSize = 11)
                     }
+                    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(48.dp).styledSurface(ctrl.visualStyle, parseColorSafe(st.day_cell_color), acc, ctrl.isDark, st.corner_radius.dp, false, st.relief_depth, st.relief_shadow), contentAlignment = Alignment.Center) { Text("15", color = parseColorSafe(st.day_font_color), fontSize = st.day_font_size.sp, fontWeight = FontWeight.Bold) } }
+                    Text("3D Объём: ${String.format("%.1f", st.relief_depth)} dp", color = txt, fontSize = 11.sp)
+                    Slider(value = st.relief_depth, onValueChange = { st = st.copy(relief_depth = it) }, valueRange = 0f..12f)
+                    Text("3D Тень: ${String.format("%.1f", st.relief_shadow)} dp", color = txt, fontSize = 11.sp)
+                    Slider(value = st.relief_shadow, onValueChange = { st = st.copy(relief_shadow = it) }, valueRange = 0f..16f)
                 }
                 SettingCard("Заголовок «ДЕЖУРСТВО» и нижние кнопки", inp, txt) {
                     SizeAndBoldRow(st.header_title_size, { st = st.copy(header_title_size = it) }, true, {}, txt, card)

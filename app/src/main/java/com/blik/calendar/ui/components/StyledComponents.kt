@@ -24,12 +24,12 @@ import com.blik.calendar.theme.*
 fun StyledButton(
     text: String, style: VisualStyle, bg: Color, textColor: Color,
     accent: Color, isDark: Boolean, modifier: Modifier = Modifier,
-    fontSize: Int = 12, cornerDp: Dp = 10.dp, onClick: () -> Unit
+    fontSize: Int = 12, cornerDp: Dp = 10.dp, depthDp: Float = 3f, shadowDp: Float = 4f, onClick: () -> Unit
 ) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .styledSurface(style, bg, accent, isDark, cornerDp)
+            .styledSurface(style, bg, accent, isDark, cornerDp, false, depthDp, shadowDp)
             .clip(RoundedCornerShape(cornerDp))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 9.dp)

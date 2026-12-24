@@ -92,52 +92,65 @@ fun buildTablePreset(style: VisualStyle, dark: Boolean): TableSettings {
 }
 fun Modifier.styledSurface(
     style: VisualStyle, bgColor: Color, accentColor: Color, isDark: Boolean,
-    cornerDp: Dp = 12.dp, pressed: Boolean = false
+    cornerDp: Dp = 12.dp, pressed: Boolean = false, depthDp: Float = 3f, shadowDp: Float = 4f
 ): Modifier = drawWithCache {
     val r = CornerRadius(cornerDp.toPx(), cornerDp.toPx())
-    val d = (if (pressed) 1.dp else 3.dp).toPx()
-    val shDark = if (isDark) Color.Black.copy(0.55f) else Color(0xFF9AA8BC).copy(0.45f)
-    val shLight = if (isDark) Color.White.copy(0.08f) else Color.White.copy(0.85f)
+    val shPx = (if (pressed) shadowDp * 0.25f else shadowDp).coerceAtLeast(0f).dp.toPx()
+    val dpPx = (if (pressed) depthDp * 0.3f else depthDp).coerceAtLeast(0f).dp.toPx()
+    val dAlpha = (depthDp / 12f).coerceIn(0f, 1f)
+    val shDark = if (isDark) Color.Black.copy(0.58f) else Color(0xFF9AA8BC).copy(0.5f)
+    val shLight = if (isDark) Color.White.copy(0.10f + 0.14f * dAlpha) else Color.White.copy(0.75f + 0.2f * dAlpha)
     onDrawBehind {
         when (style) {
             VisualStyle.NEOMORPHISM -> {
-                if (!pressed) {
-                    drawRoundRect(shDark, Offset(d, d), size, r)
-                    drawRoundRect(shLight, Offset(-d * 0.7f, -d * 0.7f), size, r)
+                if (shPx > 0.5f) {
+                    drawRoundRect(shDark.copy(0.35f), Offset(shPx, shPx), size, r)
+                    drawRoundRect(shDark.copy(0.22f), Offset(shPx * 0.55f, shPx * 0.55f), size, r)
+                    drawRoundRect(shLight.copy(0.45f), Offset(-shPx * 0.7f, -shPx * 0.7f), size, r)
                 }
                 drawRoundRect(bgColor, Offset.Zero, size, r)
-                drawRoundRect(shLight.copy(0.25f), Offset.Zero, size, r, style = Stroke(1.dp.toPx()))
+                if (dpPx > 0.5f) {
+                    drawRoundRect(Brush.verticalGradient(listOf(shLight.copy(0.22f * dAlpha), Color.Transparent, shDark.copy(0.2f * dAlpha))), Offset.Zero, size, r)
+                    drawRoundRect(shLight.copy(0.3f), Offset.Zero, size, r, style = Stroke((0.5f + depthDp * 0.18f).dp.toPx()))
+                }
             }
             VisualStyle.AERO -> {
-                val top = Color(0xFFFFFFFF).copy(if (isDark) 0.16f else 0.65f)
-                drawRoundRect(shDark, Offset(0f, 2.dp.toPx()), size, r)
-                drawRoundRect(Brush.verticalGradient(listOf(bgColor, bgColor.copy(0.86f))), Offset.Zero, size, r)
-                drawRoundRect(Brush.verticalGradient(listOf(top, Color.Transparent), 0f, size.height * 0.55f), Offset.Zero, Size(size.width, size.height * 0.55f), r)
-                drawRoundRect(accentColor.copy(0.45f), Offset.Zero, size, r, style = Stroke(1.2.dp.toPx()))
+                if (shPx > 0.5f) drawRoundRect(shDark.copy(0.45f), Offset(0f, shPx * 0.65f), size, r)
+                drawRoundRect(Brush.verticalGradient(listOf(bgColor, bgColor.copy(0.84f))), Offset.Zero, size, r)
+                if (dpPx > 0.5f) drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy((if (isDark) 0.12f else 0.45f) + 0.3f * dAlpha), Color.Transparent), 0f, size.height * 0.55f), Offset.Zero, Size(size.width, size.height * 0.55f), r)
+                drawRoundRect(accentColor.copy(0.45f), Offset.Zero, size, r, style = Stroke((0.8f + depthDp * 0.12f).dp.toPx()))
             }
             VisualStyle.GLASS -> {
+                if (shPx > 0.5f) drawRoundRect(shDark.copy(0.3f), Offset(0f, shPx * 0.5f), size, r)
                 drawRoundRect(bgColor.copy(if (isDark) 0.66f else 0.74f), Offset.Zero, size, r)
-                drawRoundRect(Brush.linearGradient(listOf(Color.White.copy(if (isDark) 0.18f else 0.55f), Color.Transparent)), Offset.Zero, size, r)
-                drawRoundRect(Color.White.copy(if (isDark) 0.22f else 0.75f), Offset.Zero, size, r, style = Stroke(1.dp.toPx()))
+                if (dpPx > 0.5f) drawRoundRect(Brush.linearGradient(listOf(Color.White.copy((if (isDark) 0.1f else 0.35f) + 0.3f * dAlpha), Color.Transparent)), Offset.Zero, size, r)
+                drawRoundRect(Color.White.copy(if (isDark) 0.22f else 0.75f), Offset.Zero, size, r, style = Stroke((0.7f + depthDp * 0.14f).dp.toPx()))
             }
             VisualStyle.RELIEF_3D -> {
-                drawRoundRect(shDark.copy(0.7f), Offset(d, d * 1.2f), size, r)
-                drawRoundRect(Brush.verticalGradient(listOf(bgColor, bgColor.copy(0.88f))), Offset.Zero, size, r)
-                drawRoundRect(shLight.copy(0.55f), Offset(0.5f, 0.5f), size, r, style = Stroke(1.6.dp.toPx()))
+                if (shPx > 0.5f) {
+                    drawRoundRect(shDark.copy(0.28f), Offset(shPx, shPx * 1.15f), size, r)
+                    drawRoundRect(shDark.copy(0.5f), Offset(shPx * 0.55f, shPx * 0.65f), size, r)
+                }
+                drawRoundRect(Brush.verticalGradient(listOf(bgColor, bgColor.copy((0.96f - 0.18f * dAlpha).coerceIn(0.7f, 1f)))), Offset.Zero, size, r)
+                if (dpPx > 0.5f) {
+                    drawRoundRect(Brush.verticalGradient(listOf(shLight.copy(0.35f * dAlpha), Color.Transparent), 0f, size.height * 0.45f), Offset.Zero, Size(size.width, size.height * 0.45f), r)
+                    drawRoundRect(shLight.copy(0.55f), Offset(0.5f, 0.5f), size, r, style = Stroke((0.8f + depthDp * 0.28f).dp.toPx()))
+                }
             }
             VisualStyle.FLAT -> {
+                if (shPx > 0.5f) drawRoundRect(shDark.copy(0.2f), Offset(0f, shPx * 0.35f), size, r)
                 drawRoundRect(bgColor, Offset.Zero, size, r)
                 drawRoundRect((if (isDark) Color.White else Color.Black).copy(0.08f), Offset.Zero, size, r, style = Stroke(1.dp.toPx()))
             }
             VisualStyle.CYBER_NEON -> {
-                drawRoundRect(accentColor.copy(0.18f), Offset.Zero, size, r, style = Stroke(4.dp.toPx()))
+                if (shPx > 0.5f) drawRoundRect(accentColor.copy(0.2f), Offset.Zero, size, r, style = Stroke((1f + shadowDp * 0.6f).dp.toPx()))
                 drawRoundRect(bgColor, Offset.Zero, size, r)
-                drawRoundRect(accentColor.copy(0.85f), Offset.Zero, size, r, style = Stroke(1.2.dp.toPx()))
+                drawRoundRect(accentColor.copy(0.85f), Offset.Zero, size, r, style = Stroke((0.8f + depthDp * 0.15f).dp.toPx()))
             }
             VisualStyle.PAPER -> {
-                drawRoundRect((if (isDark) Color.Black else Color(0xFF4A3D31)).copy(0.35f), Offset(2.dp.toPx(), 2.dp.toPx()), size, r)
+                if (shPx > 0.5f) drawRoundRect((if (isDark) Color.Black else Color(0xFF4A3D31)).copy(0.35f), Offset(shPx * 0.65f, shPx * 0.65f), size, r)
                 drawRoundRect(bgColor, Offset.Zero, size, r)
-                drawRoundRect((if (isDark) Color(0xFFA89B8C) else Color(0xFF4A3D31)).copy(0.55f), Offset.Zero, size, r, style = Stroke(1.2.dp.toPx()))
+                drawRoundRect((if (isDark) Color(0xFFA89B8C) else Color(0xFF4A3D31)).copy(0.55f), Offset.Zero, size, r, style = Stroke((0.8f + depthDp * 0.14f).dp.toPx()))
             }
         }
     }

@@ -72,6 +72,8 @@ data class CalendarSettings(
     val action_btn_text_color: String = "#EEF2F7",
     val action_btn_font_size: Int = 12,
     val corner_radius: Int = 12,
+    val relief_depth: Float = 3f,
+    val relief_shadow: Float = 4f,
     val dot_size: Int = 11,
     val dot_3d_style: String = "Сфера с бликом",
     val note_display_mode: String = "Цветные точки",

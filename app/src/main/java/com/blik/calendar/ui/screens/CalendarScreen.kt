@@ -38,7 +38,7 @@ fun CalendarScreen(
 
     Column(
         Modifier.fillMaxSize().background(bgMain).statusBarsPadding().navigationBarsPadding().padding(10.dp)
-            .styledSurface(ctrl.visualStyle, bgMain, acc, ctrl.isDark, rad + 4.dp).padding(10.dp),
+            .styledSurface(ctrl.visualStyle, bgMain, acc, ctrl.isDark, rad + 4.dp, false, cs.relief_depth, cs.relief_shadow).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -49,13 +49,13 @@ fun CalendarScreen(
                 }.padding(horizontal = 6.dp, vertical = 2.dp))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                RoundIconBtn(Icons.Filled.Search, ctrl.visualStyle, cardBg, actTxt, acc, ctrl.isDark, onOpenSearch)
-                RoundIconBtn(if (ctrl.isDark) Icons.Filled.LightMode else Icons.Filled.DarkMode, ctrl.visualStyle, cardBg, actTxt, acc, ctrl.isDark) { ctrl.toggleDarkLight() }
-                RoundIconBtn(Icons.Filled.Settings, ctrl.visualStyle, cardBg, actTxt, acc, ctrl.isDark, onOpenCalSettings)
+                RoundIconBtn(Icons.Filled.Search, ctrl.visualStyle, cardBg, actTxt, acc, ctrl.isDark, cs.relief_depth, cs.relief_shadow, onOpenSearch)
+                RoundIconBtn(if (ctrl.isDark) Icons.Filled.LightMode else Icons.Filled.DarkMode, ctrl.visualStyle, cardBg, actTxt, acc, ctrl.isDark, cs.relief_depth, cs.relief_shadow) { ctrl.toggleDarkLight() }
+                RoundIconBtn(Icons.Filled.Settings, ctrl.visualStyle, cardBg, actTxt, acc, ctrl.isDark, cs.relief_depth, cs.relief_shadow, onOpenCalSettings)
             }
         }
         Row(
-            Modifier.fillMaxWidth().styledSurface(ctrl.visualStyle, parseColorSafe(cs.month_cell_color), acc, ctrl.isDark, rad).padding(6.dp),
+            Modifier.fillMaxWidth().styledSurface(ctrl.visualStyle, parseColorSafe(cs.month_cell_color), acc, ctrl.isDark, rad, false, cs.relief_depth, cs.relief_shadow).padding(6.dp),
             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
         ) {
             StyledButton("<", ctrl.visualStyle, cardBg, parseColorSafe(cs.month_font_color), acc, ctrl.isDark, Modifier.size(38.dp), 16) { ctrl.prevMonth() }
@@ -66,7 +66,7 @@ fun CalendarScreen(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             CalendarConstants.WEEKDAYS.forEach { d ->
-                Box(Modifier.weight(1f).styledSurface(ctrl.visualStyle, parseColorSafe(cs.weekday_cell_color), acc, ctrl.isDark, rad * 0.7f).padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).styledSurface(ctrl.visualStyle, parseColorSafe(cs.weekday_cell_color), acc, ctrl.isDark, rad * 0.7f, false, cs.relief_depth, cs.relief_shadow).padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
                     Text(d, color = parseColorSafe(cs.weekday_font_color), fontSize = cs.weekday_font_size.sp, fontWeight = if (cs.weekday_font_weight) FontWeight.Bold else FontWeight.Normal)
                 }
             }
@@ -107,8 +107,8 @@ fun CalendarScreen(
 }
 
 @Composable
-private fun RoundIconBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, style: VisualStyle, bg: Color, tint: Color, acc: Color, isDark: Boolean, onClick: () -> Unit) {
-    Box(Modifier.size(38.dp).styledSurface(style, bg, acc, isDark, 19.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+private fun RoundIconBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, style: VisualStyle, bg: Color, tint: Color, acc: Color, isDark: Boolean, d: Float = 3f, sh: Float = 4f, onClick: () -> Unit) {
+    Box(Modifier.size(38.dp).styledSurface(style, bg, acc, isDark, 19.dp, false, d, sh).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
     }
 }
@@ -135,7 +135,7 @@ private fun CalendarGrid(ctrl: CalendarController, modifier: Modifier, onOpenNot
                 val txtCol = parseColorSafe(when { other -> cs.other_day_font_color; isToday -> cs.today_font_color; isWk -> cs.weekend_font_color; else -> cs.day_font_color })
                 val fSz = when { other -> cs.other_day_font_size; isToday -> cs.today_font_size; else -> cs.day_font_size }
                 val bold = when { other -> cs.other_day_font_weight; isToday -> cs.today_font_weight; else -> cs.day_font_weight }
-                Box(Modifier.weight(1f).fillMaxHeight().alpha(if (other) 0.7f else 1f).styledSurface(ctrl.visualStyle, cellBg, acc, ctrl.isDark, rad * 0.85f).clip(RoundedCornerShape(rad * 0.85f)).clickable { onOpenNote(dateStr) }.padding(2.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).fillMaxHeight().alpha(if (other) 0.7f else 1f).styledSurface(ctrl.visualStyle, cellBg, acc, ctrl.isDark, rad * 0.85f, false, cs.relief_depth, cs.relief_shadow).clip(RoundedCornerShape(rad * 0.85f)).clickable { onOpenNote(dateStr) }.padding(2.dp), contentAlignment = Alignment.Center) {
                     if (cs.note_display_mode == "Текст заметки" && !other && note != null && note.text.isNotBlank()) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("$d", color = txtCol, fontSize = fSz.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
