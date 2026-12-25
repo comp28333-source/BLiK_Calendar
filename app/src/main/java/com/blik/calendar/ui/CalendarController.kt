@@ -29,11 +29,11 @@ class CalendarController(private val db: CalendarDatabase) {
     private fun bucketKey() = "${visualStyle.name}_${if (isDark) "dark" else "light"}"
     private fun resolveCalSettings(): CalendarSettings {
         val base = calCustomMap[bucketKey()] ?: buildCalendarPreset(visualStyle, isDark)
-        return calCustomMap["_GLOBAL_LAYOUT_"]?.let { copyCalLayoutOnly(it, base) } ?: base
+        return (calCustomMap["_GLOBAL_LAYOUT_"] ?: calCustomMap.values.firstOrNull())?.let { copyCalLayoutOnly(it, base) } ?: base
     }
     private fun resolveTableSettings(): TableSettings {
         val base = tableCustomMap[bucketKey()] ?: buildTablePreset(visualStyle, isDark)
-        return tableCustomMap["_GLOBAL_LAYOUT_"]?.let { copyTableLayoutOnly(it, base) } ?: base
+        return (tableCustomMap["_GLOBAL_LAYOUT_"] ?: tableCustomMap.values.firstOrNull())?.let { copyTableLayoutOnly(it, base) } ?: base
     }
     fun showToast(msg: String) {
         toastJob?.cancel()
