@@ -27,10 +27,14 @@ class CalendarController(private val db: CalendarDatabase) {
     var toastMsg by mutableStateOf<String?>(null)
 
     private fun bucketKey() = "${visualStyle.name}_${if (isDark) "dark" else "light"}"
-    private fun resolveCalSettings(): CalendarSettings =
-        calCustomMap[bucketKey()] ?: buildCalendarPreset(visualStyle, isDark)
-    private fun resolveTableSettings(): TableSettings =
-        tableCustomMap[bucketKey()] ?: buildTablePreset(visualStyle, isDark)
+    private fun resolveCalSettings(): CalendarSettings {
+        val base = calCustomMap[bucketKey()] ?: buildCalendarPreset(visualStyle, isDark)
+        return calCustomMap["_GLOBAL_LAYOUT_"]?.let { copyCalLayoutOnly(it, base) } ?: base
+    }
+    private fun resolveTableSettings(): TableSettings {
+        val base = tableCustomMap[bucketKey()] ?: buildTablePreset(visualStyle, isDark)
+        return tableCustomMap["_GLOBAL_LAYOUT_"]?.let { copyTableLayoutOnly(it, base) } ?: base
+    }
     fun showToast(msg: String) {
         toastJob?.cancel()
         toastMsg = msg
@@ -100,19 +104,19 @@ class CalendarController(private val db: CalendarDatabase) {
         calSettings = resolveCalSettings(); tableSettings = resolveTableSettings()
     }
     fun saveCalSettings(s: CalendarSettings) {
-        calCustomMap[bucketKey()] = s; db.saveCalCustomMap(calCustomMap)
+        calCustomMap[bucketKey()] = s; calCustomMap["_GLOBAL_LAYOUT_"] = s; db.saveCalCustomMap(calCustomMap)
         calSettings = s; showToast("Настройки календаря сохранены")
     }
     fun resetCalSettings() {
-        calCustomMap.remove(bucketKey()); db.saveCalCustomMap(calCustomMap)
+        calCustomMap.remove(bucketKey()); calCustomMap.remove("_GLOBAL_LAYOUT_"); db.saveCalCustomMap(calCustomMap)
         calSettings = resolveCalSettings(); showToast("Сброшено под тему")
     }
     fun saveTableSettings(s: TableSettings) {
-        tableCustomMap[bucketKey()] = s; db.saveTableCustomMap(tableCustomMap)
+        tableCustomMap[bucketKey()] = s; tableCustomMap["_GLOBAL_LAYOUT_"] = s; db.saveTableCustomMap(tableCustomMap)
         tableSettings = s; showToast("Настройки таблицы сохранены")
     }
     fun resetTableSettings() {
-        tableCustomMap.remove(bucketKey()); db.saveTableCustomMap(tableCustomMap)
+        tableCustomMap.remove(bucketKey()); tableCustomMap.remove("_GLOBAL_LAYOUT_"); db.saveTableCustomMap(tableCustomMap)
         tableSettings = resolveTableSettings(); showToast("Сброшено под тему")
     }
     fun buildExportJson(): String = JsonCodec.encodeExport(ExportPayload(calDb, calSettings, tableSettings))
@@ -125,8 +129,8 @@ class CalendarController(private val db: CalendarDatabase) {
     }
     private fun applyImported(p: ExportPayload) {
         calDb = p.calendar_db; db.saveDb(calDb)
-        p.calendar_settings?.let { calCustomMap[bucketKey()] = it; db.saveCalCustomMap(calCustomMap); calSettings = it }
-        p.table_settings?.let { tableCustomMap[bucketKey()] = it; db.saveTableCustomMap(tableCustomMap); tableSettings = it }
+        p.calendar_settings?.let { calCustomMap[bucketKey()] = it; calCustomMap["_GLOBAL_LAYOUT_"] = it; db.saveCalCustomMap(calCustomMap); calSettings = it }
+        p.table_settings?.let { tableCustomMap[bucketKey()] = it; tableCustomMap["_GLOBAL_LAYOUT_"] = it; db.saveTableCustomMap(tableCustomMap); tableSettings = it }
     }
     fun saveSyncConfig(key: String, url: String) {
         syncKey = key.trim(); syncUrl = url.trim().ifBlank { "https://blik.lol/calendar_sync.php" }

@@ -18,7 +18,8 @@ import com.blik.calendar.ui.components.*
 
 @Composable
 fun CalendarSettingsDialog(ctrl: CalendarController, onDismiss: () -> Unit) {
-    var st by remember(ctrl.visualStyle, ctrl.isDark, ctrl.calSettings) { mutableStateOf(ctrl.calSettings) }
+    var st by remember { mutableStateOf(ctrl.calSettings) }
+    LaunchedEffect(ctrl.visualStyle, ctrl.isDark) { st = copyCalLayoutOnly(st, ctrl.calSettings) }
     val card = parseColorSafe(st.card_bg); val txt = parseColorSafe(st.day_font_color)
     val inp = parseColorSafe(st.other_cell_color); val acc = parseColorSafe(st.accent_color)
     Dialog(onDismissRequest = onDismiss) {

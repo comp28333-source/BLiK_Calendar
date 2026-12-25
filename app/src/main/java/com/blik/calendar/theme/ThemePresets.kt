@@ -161,3 +161,34 @@ fun Modifier.styledSurface(
         }
     }
 }
+
+fun copyCalLayoutOnly(src: CalendarSettings, dst: CalendarSettings) = dst.copy(
+    header_title_size = src.header_title_size, month_font_size = src.month_font_size,
+    month_font_weight = src.month_font_weight, weekday_font_size = src.weekday_font_size,
+    weekday_font_weight = src.weekday_font_weight, day_font_size = src.day_font_size,
+    day_font_weight = src.day_font_weight, today_font_size = src.today_font_size,
+    today_font_weight = src.today_font_weight, other_day_font_size = src.other_day_font_size,
+    other_day_font_weight = src.other_day_font_weight, action_btn_font_size = src.action_btn_font_size,
+    corner_radius = src.corner_radius, corner_percent = src.corner_percent,
+    depth_percent = src.depth_percent, shadow_percent = src.shadow_percent,
+    dot_size = src.dot_size, dot_3d_style = src.dot_3d_style,
+    note_display_mode = src.note_display_mode, note_font_size = src.note_font_size
+)
+
+fun copyTableLayoutOnly(src: TableSettings, dst: TableSettings) = dst.copy(
+    year_header_font_size = src.year_header_font_size, year_header_font_weight = src.year_header_font_weight,
+    calc_title_font_size = src.calc_title_font_size, calc_field_font_size = src.calc_field_font_size,
+    calc_result_font_size = src.calc_result_font_size, table_header_font_size = src.table_header_font_size,
+    table_header_font_weight = src.table_header_font_weight, table_month_font_size = src.table_month_font_size,
+    table_month_font_weight = src.table_month_font_weight, table_cell_font_size = src.table_cell_font_size,
+    table_cell_font_weight = src.table_cell_font_weight, table_result_font_size = src.table_result_font_size,
+    table_result_font_weight = src.table_result_font_weight, table_total_font_size = src.table_total_font_size,
+    table_total_font_weight = src.table_total_font_weight, table_alltime_font_size = src.table_alltime_font_size,
+    table_alltime_font_weight = src.table_alltime_font_weight, table_highlight_row_alpha = src.table_highlight_row_alpha,
+    table_highlight_border_alpha = src.table_highlight_border_alpha, table_highlight_border_width = src.table_highlight_border_width,
+    table_highlight_font_size = src.table_highlight_font_size, table_highlight_font_weight = src.table_highlight_font_weight,
+    table_cells_3d_raised = src.table_cells_3d_raised, gap_year_calc_px = src.gap_year_calc_px,
+    gap_calc_table_px = src.gap_calc_table_px, gap_tbl_head_px = src.gap_tbl_head_px,
+    gap_tbl_rows_px = src.gap_tbl_rows_px, gap_tbl_totals_px = src.gap_tbl_totals_px,
+    gap_totals_between_px = src.gap_totals_between_px
+)
